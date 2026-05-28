@@ -150,6 +150,14 @@ def run_pipeline(config: dict):
     # 5. Train all models
     # ─────────────────────────────────────────────────────────────────────────
     model_dir = os.path.join(output_dir, "models")
+    
+    # Save scaler
+    import pickle
+    scaler_save_path = os.path.join(model_dir, "scaler.pkl")
+    with open(scaler_save_path, "wb") as f:
+        pickle.dump(_scaler, f)
+    print(f"Saved MinMaxScaler to {scaler_save_path}")
+
 
     # ── LSTM Autoencoder ──────────────────────────────────────────────────────
     # FIX 2: unpack (model, losses) tuple returned by the updated wrapper

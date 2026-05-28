@@ -1,0 +1,402 @@
+
+<h2 class="sr-only">Interactive step-by-step build plan — transform your anomaly detection project into a production MLOps pipeline</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.stepper{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.step-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .15s;white-space:nowrap}
+.step-btn.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.step-btn.done{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-tertiary)}
+.panel{display:none}.panel.active{display:block}
+.phase-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.phase-num{font-size:28px;font-weight:500;color:var(--color-text-info);min-width:36px;line-height:1}
+.phase-meta{}
+.phase-title{font-size:16px;font-weight:500;margin-bottom:2px}
+.phase-sub{font-size:13px;color:var(--color-text-secondary)}
+.progress{height:4px;background:var(--color-border-tertiary);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-fill{height:4px;border-radius:2px;background:var(--color-text-info);transition:width .4s}
+.section-lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-secondary);margin:16px 0 8px}
+.section-lbl:first-child{margin-top:0}
+.card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid var(--color-border-tertiary);cursor:pointer}
+.task:last-child{border-bottom:none}
+.task-check{width:18px;height:18px;border-radius:4px;border:.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;font-size:12px}
+.task.done .task-check{background:var(--color-background-success);border-color:var(--color-border-tertiary);color:var(--color-text-success)}
+.task-body{flex:1}
+.task-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.task.done .task-title{text-decoration:line-through;color:var(--color-text-secondary)}
+.task-desc{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.code-block{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-primary);line-height:1.8;margin:6px 0;border:.5px solid var(--color-border-tertiary);overflow-x:auto;white-space:pre}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;margin:2px 2px 0 0}
+.bg{background:var(--color-background-success);color:var(--color-text-success)}
+.bb{background:var(--color-background-info);color:var(--color-text-info)}
+.ba{background:var(--color-background-warning);color:var(--color-text-warning)}
+.deliverable{background:var(--color-background-success);border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;color:var(--color-text-success);margin-top:12px;display:flex;align-items:center;gap:8px}
+.nav-row{display:flex;gap:10px;margin-top:20px;justify-content:space-between;align-items:center}
+.progress-text{font-size:12px;color:var(--color-text-secondary)}
+</style>
+
+<div class="stepper">
+  <button class="step-btn active" onclick="goTo(0,this)">1 · Containerize</button>
+  <button class="step-btn" onclick="goTo(1,this)">2 · Serve</button>
+  <button class="step-btn" onclick="goTo(2,this)">3 · Track</button>
+  <button class="step-btn" onclick="goTo(3,this)">4 · Monitor</button>
+  <button class="step-btn" onclick="goTo(4,this)">5 · Deploy</button>
+</div>
+
+<div class="progress"><div class="progress-fill" id="prog" style="width:20%"></div></div>
+
+<div id="ph0" class="panel active">
+  <div class="phase-header">
+    <div class="phase-num">1</div>
+    <div class="phase-meta">
+      <p class="phase-title">Containerize your model with Docker</p>
+      <p class="phase-sub">Weeks 1–2 · Goal: your LSTM/GRU model runs in a portable container</p>
+    </div>
+  </div>
+  <p class="section-lbl">Tasks — click to check off</p>
+  <div class="card" id="tasks0">
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Install Docker Desktop and run hello-world</p>
+        <p class="task-desc">Verify Docker works: <code style="font-family:var(--font-mono);font-size:11px">docker run hello-world</code>. Takes 15 minutes.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Clean up your existing project structure</p>
+        <p class="task-desc">Your repo should have: <code style="font-family:var(--font-mono);font-size:11px">model/</code>, <code style="font-family:var(--font-mono);font-size:11px">data/</code>, <code style="font-family:var(--font-mono);font-size:11px">train.py</code>, <code style="font-family:var(--font-mono);font-size:11px">predict.py</code>, <code style="font-family:var(--font-mono);font-size:11px">requirements.txt</code>. Freeze deps: <code style="font-family:var(--font-mono);font-size:11px">pip freeze > requirements.txt</code></p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Write your Dockerfile</p>
+        <p class="task-desc">Create a Dockerfile at the project root. Use python:3.10-slim as base image. Copy requirements and install, then copy your source code.</p>
+        <div class="code-block">FROM python:3.10-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["python", "predict.py"]</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Build and run the container locally</p>
+        <p class="task-desc">Confirm the model loads and produces output inside the container.</p>
+        <div class="code-block">docker build -t anomaly-detector .
+docker run anomaly-detector</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Push to GitHub with a clean README</p>
+        <p class="task-desc">Include: project description, how to run with Docker, dataset info (SMD), and model architecture. This is what a recruiter sees first.</p>
+      </div>
+    </div>
+  </div>
+  <div class="deliverable"><i class="ti ti-circle-check" aria-hidden="true"></i> Deliverable: your model runs in Docker, code is on GitHub with a README</div>
+  <div class="nav-row"><span class="progress-text">Phase 1 of 5</span><button onclick="goTo(1,document.querySelectorAll('.step-btn')[1])">Next phase →</button></div>
+</div>
+
+<div id="ph1" class="panel">
+  <div class="phase-header">
+    <div class="phase-num">2</div>
+    <div class="phase-meta">
+      <p class="phase-title">Serve predictions via a REST API</p>
+      <p class="phase-sub">Weeks 2–3 · Goal: a live /predict endpoint anyone can call</p>
+    </div>
+  </div>
+  <p class="section-lbl">Tasks — click to check off</p>
+  <div class="card" id="tasks1">
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Install FastAPI and create app.py</p>
+        <p class="task-desc">Add <code style="font-family:var(--font-mono);font-size:11px">fastapi</code> and <code style="font-family:var(--font-mono);font-size:11px">uvicorn</code> to requirements.txt. Create <code style="font-family:var(--font-mono);font-size:11px">app.py</code> with a POST /predict route.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Define input/output schema with Pydantic</p>
+        <p class="task-desc">Input: a window of multivariate time-series data (list of lists). Output: anomaly score + binary flag.</p>
+        <div class="code-block">from fastapi import FastAPI
+from pydantic import BaseModel
+import torch, numpy as np
+
+app = FastAPI()
+
+class Window(BaseModel):
+    data: list[list[float]]  # shape: [window_size, n_features]
+
+@app.post("/predict")
+def predict(window: Window):
+    x = torch.tensor(window.data).float().unsqueeze(0)
+    score = model(x).reconstruction_error()
+    return {"anomaly_score": float(score),
+            "is_anomaly": bool(score > THRESHOLD)}</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Update Dockerfile to serve the API</p>
+        <p class="task-desc">Change CMD to run uvicorn. Expose port 8000.</p>
+        <div class="code-block">EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Test locally with curl or Swagger UI</p>
+        <p class="task-desc">FastAPI auto-generates Swagger docs at <code style="font-family:var(--font-mono);font-size:11px">http://localhost:8000/docs</code>. Test your endpoint before deploying.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Deploy to Hugging Face Spaces (free, live URL)</p>
+        <p class="task-desc">Create a Space with Docker SDK. Push your repo. HF Spaces will build and host it. You now have a public URL for your resume.</p>
+      </div>
+    </div>
+  </div>
+  <div class="deliverable"><i class="ti ti-circle-check" aria-hidden="true"></i> Deliverable: live REST API endpoint with a public URL — add it to your resume now</div>
+  <div class="nav-row"><button onclick="goTo(0,document.querySelectorAll('.step-btn')[0])">← Previous</button><span class="progress-text">Phase 2 of 5</span><button onclick="goTo(2,document.querySelectorAll('.step-btn')[2])">Next phase →</button></div>
+</div>
+
+<div id="ph2" class="panel">
+  <div class="phase-header">
+    <div class="phase-num">3</div>
+    <div class="phase-meta">
+      <p class="phase-title">Track experiments with MLflow</p>
+      <p class="phase-sub">Weeks 4–5 · Goal: every training run is logged, compared, and reproducible</p>
+    </div>
+  </div>
+  <p class="section-lbl">Tasks — click to check off</p>
+  <div class="card" id="tasks2">
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Install MLflow and set up a local tracking server</p>
+        <p class="task-desc"><code style="font-family:var(--font-mono);font-size:11px">pip install mlflow</code> then <code style="font-family:var(--font-mono);font-size:11px">mlflow ui</code> — opens a dashboard at localhost:5000 showing all your runs.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Add MLflow logging to your train.py</p>
+        <p class="task-desc">Log the things that actually matter for your anomaly detection comparison.</p>
+        <div class="code-block">import mlflow
+
+with mlflow.start_run(run_name="LSTM-AE-w50"):
+    mlflow.log_param("model", "LSTM")
+    mlflow.log_param("window_size", 50)
+    mlflow.log_param("threshold", "95th_percentile")
+    mlflow.log_param("epochs", 50)
+    
+    # ... training loop ...
+    
+    mlflow.log_metric("val_loss", val_loss)
+    mlflow.log_metric("f1_score", f1)
+    mlflow.log_metric("precision", prec)
+    mlflow.log_metric("recall", rec)
+    mlflow.pytorch.log_model(model, "model")</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Run all three models (LSTM, GRU, USAD) through MLflow</p>
+        <p class="task-desc">You now have a proper comparison table in the MLflow UI — window sizes, thresholds, F1 scores all side by side. Screenshot this for your resume and GitHub README.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Register the best model in the MLflow Model Registry</p>
+        <p class="task-desc">Promote the best-performing run to "Production" stage. Your serving code loads from the registry instead of a hardcoded file path — this is real MLOps.</p>
+        <div class="code-block">model = mlflow.pytorch.load_model("models:/anomaly-detector/Production")</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Add DVC for dataset versioning (optional but impressive)</p>
+        <p class="task-desc"><code style="font-family:var(--font-mono);font-size:11px">dvc init</code> then <code style="font-family:var(--font-mono);font-size:11px">dvc add data/SMD/</code>. Push to remote (Google Drive or S3). Now your data is versioned alongside your code.</p>
+      </div>
+    </div>
+  </div>
+  <div class="deliverable"><i class="ti ti-circle-check" aria-hidden="true"></i> Deliverable: MLflow dashboard showing all model runs with metrics — screenshot this for your portfolio</div>
+  <div class="nav-row"><button onclick="goTo(1,document.querySelectorAll('.step-btn')[1])">← Previous</button><span class="progress-text">Phase 3 of 5</span><button onclick="goTo(3,document.querySelectorAll('.step-btn')[3])">Next phase →</button></div>
+</div>
+
+<div id="ph3" class="panel">
+  <div class="phase-header">
+    <div class="phase-num">4</div>
+    <div class="phase-meta">
+      <p class="phase-title">Monitor for data drift & model degradation</p>
+      <p class="phase-sub">Weeks 6–9 · Goal: automated alerts when the model starts degrading</p>
+    </div>
+  </div>
+  <p class="section-lbl">Tasks — click to check off</p>
+  <div class="card" id="tasks3">
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Install Evidently AI and generate your first drift report</p>
+        <p class="task-desc">Split your SMD data into reference (training distribution) and current (new data). Evidently compares them and generates an HTML drift report in seconds.</p>
+        <div class="code-block">from evidently.report import Report
+from evidently.metric_preset import DataDriftPreset
+
+report = Report(metrics=[DataDriftPreset()])
+report.run(reference_data=df_train, current_data=df_new)
+report.save_html("drift_report.html")</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Add a /health endpoint that returns drift status</p>
+        <p class="task-desc">Extend your FastAPI app. Every N predictions, recompute drift and expose the result. If drift is detected, the health endpoint returns a warning flag.</p>
+        <div class="code-block">@app.get("/health")
+def health():
+    drift_score = compute_drift(recent_predictions)
+    return {
+        "status": "degraded" if drift_score > 0.3 else "healthy",
+        "drift_score": round(drift_score, 3),
+        "predictions_since_retrain": counter
+    }</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Simulate drift and trigger retraining</p>
+        <p class="task-desc">This is the AIOps loop. Feed the deployed model progressively shifted data from different SMD machine groups. Log when anomaly score distributions shift. Write a simple script that retrains when drift is detected.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Add a basic Grafana dashboard (optional, high impact)</p>
+        <p class="task-desc">Run Prometheus + Grafana via docker-compose. Instrument your FastAPI app with <code style="font-family:var(--font-mono);font-size:11px">prometheus-fastapi-instrumentator</code>. Track: prediction latency, anomaly rate, drift score over time. Screenshot this for your portfolio — it looks exactly like what production AIOps teams use.</p>
+      </div>
+    </div>
+  </div>
+  <div class="deliverable"><i class="ti ti-circle-check" aria-hidden="true"></i> Deliverable: a model that detects its own degradation and triggers retraining — the full AIOps loop</div>
+  <div class="nav-row"><button onclick="goTo(2,document.querySelectorAll('.step-btn')[2])">← Previous</button><span class="progress-text">Phase 4 of 5</span><button onclick="goTo(4,document.querySelectorAll('.step-btn')[4])">Next phase →</button></div>
+</div>
+
+<div id="ph4" class="panel">
+  <div class="phase-header">
+    <div class="phase-num">5</div>
+    <div class="phase-meta">
+      <p class="phase-title">CI/CD pipeline & cloud deployment</p>
+      <p class="phase-sub">Weeks 10–12 · Goal: auto-deploy to cloud when a new model beats the current one</p>
+    </div>
+  </div>
+  <p class="section-lbl">Tasks — click to check off</p>
+  <div class="card" id="tasks4">
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Write a GitHub Actions workflow for automated testing</p>
+        <p class="task-desc">On every push: build the Docker image, run unit tests against the /predict and /health endpoints, check that F1 score meets a minimum threshold.</p>
+        <div class="code-block">name: ML Pipeline
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build image
+        run: docker build -t anomaly-detector .
+      - name: Run tests
+        run: docker run anomaly-detector python -m pytest tests/</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Add model evaluation gate to the CI pipeline</p>
+        <p class="task-desc">Only promote a new model to Production if it beats the current champion on F1 score. This is the "champion/challenger" pattern used in real MLOps. Add this check to your GitHub Actions workflow before the deploy step.</p>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Deploy to AWS EC2 using GitHub Actions</p>
+        <p class="task-desc">On merge to main (and passing evaluation gate): SSH into your EC2 instance, pull the new Docker image, restart the container. Use AWS free tier — t2.micro is enough.</p>
+        <div class="code-block">- name: Deploy to EC2
+  run: |
+    ssh ec2-user@${{ secrets.EC2_HOST }} "
+      docker pull $IMAGE_TAG &&
+      docker stop anomaly-detector || true &&
+      docker run -d -p 8000:8000 --name anomaly-detector $IMAGE_TAG
+    "</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Store model artifacts in AWS S3</p>
+        <p class="task-desc">Point your MLflow tracking server to an S3 backend. Now model artifacts are versioned in the cloud, not just locally.</p>
+        <div class="code-block">export MLFLOW_TRACKING_URI=http://your-ec2-ip:5000
+export MLFLOW_S3_BUCKET=your-mlflow-artifacts
+mlflow server --backend-store-uri sqlite:///mlflow.db \
+  --default-artifact-root s3://your-mlflow-artifacts/</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggle(this)">
+      <div class="task-check"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="task-body">
+        <p class="task-title">Write the final README and update your resume</p>
+        <p class="task-desc">README must include: architecture diagram, tech stack badges, live API URL, MLflow experiment screenshots, Grafana dashboard screenshot, and instructions to run locally. Your resume bullet for this project should now read: "Built end-to-end MLOps pipeline — FastAPI serving, MLflow tracking, Evidently drift monitoring, GitHub Actions CI/CD, deployed on AWS EC2 with automated champion/challenger evaluation."</p>
+      </div>
+    </div>
+  </div>
+  <div class="deliverable"><i class="ti ti-circle-check" aria-hidden="true"></i> Final deliverable: a complete, cloud-deployed MLOps system with CI/CD — this is a hiring-level portfolio project</div>
+  <div class="nav-row"><button onclick="goTo(3,document.querySelectorAll('.step-btn')[3])">← Previous</button><span class="progress-text">Phase 5 of 5</span><button onclick="sendPrompt('How do I write the resume bullet and GitHub README for my completed MLOps anomaly detection pipeline project?')">Write my resume bullet ↗</button></div>
+</div>
+
+<script>
+var current = 0;
+var checks = {0:new Set(),1:new Set(),2:new Set(),3:new Set(),4:new Set()};
+function toggle(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+function goTo(idx, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b => {
+    if(!b.classList.contains('done')) b.classList.remove('active');
+  });
+  document.getElementById('ph'+idx).classList.add('active');
+  btn.classList.add('active');
+  current = idx;
+  updateProgress();
+}
+function updateProgress() {
+  var total = 0, done = 0;
+  for(var i=0;i<5;i++){
+    var tasks = document.querySelectorAll('#ph'+i+' .task');
+    total += tasks.length;
+    tasks.forEach(t => { if(t.classList.contains('done')) done++; });
+  }
+  var pct = Math.round((done/total)*100);
+  document.getElementById('prog').style.width = Math.max(((current+1)/5)*20, pct)+'%';
+  for(var i=0;i<5;i++){
+    var tasks = document.querySelectorAll('#ph'+i+' .task');
+    var allDone = tasks.length > 0 && Array.from(tasks).every(t => t.classList.contains('done'));
+    var btn = document.querySelectorAll('.step-btn')[i];
+    if(allDone){ btn.classList.add('done'); btn.classList.remove('active'); }
+  }
+}
+</script>
