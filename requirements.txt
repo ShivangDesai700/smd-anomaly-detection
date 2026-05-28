@@ -4,9 +4,3 @@ matplotlib>=3.3.0
 scikit-learn>=0.24.0
 ipykernel
 notebook
-fastapi
-uvicorn
-mlflow
-evidently
-pytest
-httpx
