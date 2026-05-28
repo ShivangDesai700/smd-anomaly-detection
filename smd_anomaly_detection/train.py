@@ -67,24 +67,6 @@ def train_autoencoder(model: nn.Module,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     criterion = nn.MSELoss()
 
-    import mlflow
-    run_created = False
-    if mlflow.active_run() is None:
-        try:
-            mlflow.start_run(run_name=model_name)
-            run_created = True
-        except Exception as e:
-            print(f"Failed to start MLflow run: {e}")
-
-    try:
-        mlflow.log_param("epochs", epochs)
-        mlflow.log_param("lr", lr)
-        mlflow.log_param("device", str(device))
-        if hasattr(train_loader, "batch_size") and train_loader.batch_size is not None:
-            mlflow.log_param("batch_size", train_loader.batch_size)
-    except Exception as e:
-        print(f"MLflow param logging failed: {e}")
-
     epoch_losses = []
     print(f"\n{'='*60}")
     print(f"Training {model_name}")
@@ -111,11 +93,6 @@ def train_autoencoder(model: nn.Module,
         epoch_losses.append(avg_loss)
         elapsed = time.time() - t0
 
-        try:
-            mlflow.log_metric("train_loss", avg_loss, step=epoch)
-        except Exception as e:
-            pass
-
         if epoch % max(1, epochs // 10) == 0 or epoch == 1:
             print(f"  Epoch [{epoch:>4}/{epochs}]  Loss: {avg_loss:.6f}  "
                   f"Time: {elapsed:.1f}s")
@@ -124,17 +101,6 @@ def train_autoencoder(model: nn.Module,
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     torch.save(model.state_dict(), save_path)
     print(f"\n  ✓ Model saved → {save_path}")
-
-    try:
-        mlflow.log_artifact(save_path)
-    except Exception as e:
-        print(f"MLflow artifact logging failed: {e}")
-
-    if run_created:
-        try:
-            mlflow.end_run()
-        except Exception as e:
-            pass
 
     return epoch_losses
 
@@ -194,24 +160,6 @@ def train_usad(model: USAD,
         lr=lr
     )
 
-    import mlflow
-    run_created = False
-    if mlflow.active_run() is None:
-        try:
-            mlflow.start_run(run_name="USAD")
-            run_created = True
-        except Exception as e:
-            print(f"Failed to start MLflow run: {e}")
-
-    try:
-        mlflow.log_param("epochs", epochs)
-        mlflow.log_param("lr", lr)
-        mlflow.log_param("device", str(device))
-        if hasattr(train_loader, "batch_size") and train_loader.batch_size is not None:
-            mlflow.log_param("batch_size", train_loader.batch_size)
-    except Exception as e:
-        print(f"MLflow param logging failed: {e}")
-
     losses1, losses2 = [], []
 
     print(f"\n{'='*60}")
@@ -259,12 +207,6 @@ def train_usad(model: USAD,
         losses2.append(avg_l2)
         elapsed = time.time() - t0
 
-        try:
-            mlflow.log_metric("loss1", avg_l1, step=epoch)
-            mlflow.log_metric("loss2", avg_l2, step=epoch)
-        except Exception as e:
-            pass
-
         if epoch % max(1, epochs // 10) == 0 or epoch == 1:
             print(f"  Epoch [{epoch:>4}/{epochs}]  "
                   f"Loss1: {avg_l1:.6f}  Loss2: {avg_l2:.6f}  "
@@ -274,17 +216,6 @@ def train_usad(model: USAD,
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     torch.save(model.state_dict(), save_path)
     print(f"\n  ✓ USAD model saved → {save_path}")
-
-    try:
-        mlflow.log_artifact(save_path)
-    except Exception as e:
-        print(f"MLflow artifact logging failed: {e}")
-
-    if run_created:
-        try:
-            mlflow.end_run()
-        except Exception as e:
-            pass
 
     return losses1, losses2
 
@@ -308,17 +239,6 @@ def build_and_train_lstm(train_loader: DataLoader,
     Returns:
         (LSTMAutoencoder, List[float])
     """
-    import mlflow
-    try:
-        mlflow.start_run(run_name="LSTM Autoencoder")
-        mlflow.log_param("model_type", "LSTM Autoencoder")
-        mlflow.log_param("input_size", input_size)
-        mlflow.log_param("window_size", window_size)
-        mlflow.log_param("hidden_size", hidden_size)
-        mlflow.log_param("num_layers", num_layers)
-    except Exception as e:
-        print(f"MLflow start failed: {e}")
-
     model = LSTMAutoencoder(
         input_size=input_size,
         hidden_size=hidden_size,
@@ -330,17 +250,6 @@ def build_and_train_lstm(train_loader: DataLoader,
     epoch_losses = train_autoencoder(
         model, train_loader, epochs, lr, device, save_path, "LSTM Autoencoder"
     )
-
-    try:
-        mlflow.pytorch.log_model(model, "model")
-    except Exception as e:
-        pass
-
-    try:
-        mlflow.end_run()
-    except Exception as e:
-        pass
-
     return model, epoch_losses
 
 
@@ -359,17 +268,6 @@ def build_and_train_gru(train_loader: DataLoader,
     Returns:
         (GRUAutoencoder, List[float])
     """
-    import mlflow
-    try:
-        mlflow.start_run(run_name="GRU Autoencoder")
-        mlflow.log_param("model_type", "GRU Autoencoder")
-        mlflow.log_param("input_size", input_size)
-        mlflow.log_param("window_size", window_size)
-        mlflow.log_param("hidden_size", hidden_size)
-        mlflow.log_param("num_layers", num_layers)
-    except Exception as e:
-        print(f"MLflow start failed: {e}")
-
     model = GRUAutoencoder(
         input_size=input_size,
         hidden_size=hidden_size,
@@ -381,17 +279,6 @@ def build_and_train_gru(train_loader: DataLoader,
     epoch_losses = train_autoencoder(
         model, train_loader, epochs, lr, device, save_path, "GRU Autoencoder"
     )
-
-    try:
-        mlflow.pytorch.log_model(model, "model")
-    except Exception as e:
-        pass
-
-    try:
-        mlflow.end_run()
-    except Exception as e:
-        pass
-
     return model, epoch_losses
 
 
@@ -409,30 +296,9 @@ def build_and_train_usad(train_loader: DataLoader,
     Returns:
         (USAD, List[float] losses1, List[float] losses2)
     """
-    import mlflow
-    try:
-        mlflow.start_run(run_name="USAD")
-        mlflow.log_param("model_type", "USAD")
-        mlflow.log_param("input_size", input_size)
-        mlflow.log_param("window_size", window_size)
-        mlflow.log_param("latent_dim", latent_dim)
-    except Exception as e:
-        print(f"MLflow start failed: {e}")
-
     input_dim        = window_size * input_size
     model            = USAD(input_dim=input_dim, latent_dim=latent_dim)
     save_path        = os.path.join(save_dir, "usad.pt")
     losses1, losses2 = train_usad(model, train_loader, epochs, lr,
                                    device, save_path)
-
-    try:
-        mlflow.pytorch.log_model(model, "model")
-    except Exception as e:
-        pass
-
-    try:
-        mlflow.end_run()
-    except Exception as e:
-        pass
-
     return model, losses1, losses2
